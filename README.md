@@ -3,7 +3,7 @@
 <h3 align="center">Full-stack developer building products people actually use.</h3>
 
 <p align="center">
-  CS &amp; AI at NST Rishihood · design minor · Delhi<br/>
+  CS &amp; AI at NST Rishihood · Delhi<br/>
   <a href="https://parth.runs-on.dev"><b>portfolio</b></a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/parth-access"><b>linkedin</b></a>
 </p>
 

@@ -1,50 +1,35 @@
-<div align="center">
+<a href="https://parth.runs-on.dev"><img src="./assets/intro.webp" width="100%" alt="A camera flies through a neon night city past towers named after my projects, then rises to PARTH in chrome letters"/></a>
 
-# Hey, I'm Parth 👋
-
-### Full-stack developer · CS & AI @ NST, Rishihood University
-
-I design, build and ship production web apps for real clients — from the UI to the database to the payments.
-
-<a href="https://parth.runs-on.dev"><img src="https://img.shields.io/badge/Portfolio-parth.runs--on.dev-111?style=for-the-badge&logo=googlechrome&logoColor=white" /></a>
-<a href="https://linkedin.com/in/parth-access"><img src="https://img.shields.io/badge/LinkedIn-parth--access-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-
-</div>
-
----
-
-### 🚀 What I've shipped
-
-| Project | What it is | Highlights |
-|:--|:--|:--|
-| **[Saarthi](https://saarthilife.com)** | Booking platform for a psychology practice | Razorpay payments, transactional outbox + background jobs so no booking is ever lost |
-| **[Saarthi Classes](https://classes.saarthilife.com)** | Coaching platform for Class 11–12 psychology students | Next.js, PostgreSQL + Drizzle ORM |
-| **[Astitva](https://astitva.store)** | E-commerce store for a clothing brand | Storefront + admin panel, Razorpay, inventory reservation load-tested with 50 concurrent buyers |
-| **[LaundryFlow](https://github.com/parth-access/LaundryFlow)** | Campus laundry tracking system | Team capstone project |
-
-### 🛠️ Tech I work with
-
-<p>
-<img src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB" />
-<img src="https://img.shields.io/badge/Next.js-000?style=flat-square&logo=nextdotjs&logoColor=white" />
-<img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
-<img src="https://img.shields.io/badge/Tailwind-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
-<img src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" />
-<img src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white" />
-<img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
-<img src="https://img.shields.io/badge/Drizzle-C5F74F?style=flat-square&logo=drizzle&logoColor=black" />
-<img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white" />
-<img src="https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black" />
-<img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" />
-<img src="https://img.shields.io/badge/Razorpay-0C2451?style=flat-square&logo=razorpay&logoColor=white" />
+<p align="center">
+  <b>Parth Saarthi Chhikara</b> · full-stack developer · CS &amp; AI @ NST Rishihood · design minor<br/>
+  <sub>i build products that real people use, from the ui to the database to the payments.</sub><br/><br/>
+  <a href="https://parth.runs-on.dev">portfolio</a> &nbsp;·&nbsp;
+  <a href="https://linkedin.com/in/parth-access">linkedin</a>
 </p>
 
-### 💡 How I build
+<br/>
 
-**Reliability first** — payments and bookings should never silently fail.<br/>
-**Design-minded** — I'm minoring in Design, so the UI matters as much as the API.<br/>
-**Ship it** — real users, real clients, real production.
+<h3 align="center">🏙️ my last 12 months, as a city</h3>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/parth-access/parth-access/output/city.webp" width="100%" alt="My GitHub contributions from the last year as a circular 3D city: one tower per day, taller towers for busier days"/>
+  <sub>one tower per day · height = commits · rebuilt every night from my real activity by a GitHub Action + three.js</sub>
+</p>
 
----
+<br/>
 
-<div align="center"><sub>Currently building client products, a campus laundry system, and FITVOLT 🌱</sub></div>
+<h3 align="center">🚀 shipped</h3>
+
+| | project | what it is |
+|:-:|:--|:--|
+| 🟢 | **[Saarthi](https://saarthilife.com)** | Booking platform for a psychology practice. Razorpay payments, transactional outbox + background jobs so no booking is ever lost |
+| 🟢 | **[Saarthi Classes](https://classes.saarthilife.com)** | Coaching platform for Class 11–12 psychology students. Next.js, PostgreSQL, Drizzle |
+| 🟢 | **[Astitva](https://astitva.store)** | E-commerce store for a clothing brand. Storefront + admin, Razorpay, inventory reservation load-tested with 50 concurrent buyers |
+| 🟡 | **[LaundryFlow](https://github.com/parth-access/LaundryFlow)** | Campus laundry tracking system (team capstone) |
+| 🌱 | **FITVOLT** | My startup: a fitness platform that turns outdoor workouts into electricity |
+| 🍡 | **[mochibooth](https://mochibooth.pages.dev)** | The cutest online photobooth. Cooking. |
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nodejs,fastapi,postgres,supabase,firebase,threejs,figma,cloudflare" alt="Next.js, React, TypeScript, Tailwind, Node.js, FastAPI, PostgreSQL, Supabase, Firebase, three.js, Figma, Cloudflare"/>
+</p>
+
+<p align="center"><sub>the 3D scenes above are real code: <a href="./scenes">/scenes</a> · three.js, rendered headless, encoded to animated WebP</sub></p>

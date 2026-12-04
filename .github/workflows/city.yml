@@ -1,0 +1,51 @@
+name: commit city
+
+on:
+  schedule:
+    - cron: "17 1 * * *"   # every night, 06:47 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scenes/**", ".github/workflows/city.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: commit-city
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: scenes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Render the city from this year's contributions
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: node render.mjs city dist/city.webp
+
+      # publish to the `output` branch as a single commit, so the repo history doesn't grow every night
+      - uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: scenes/dist
+          keep_history: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

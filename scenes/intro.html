@@ -1,0 +1,148 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+#ov{position:fixed;inset:0;pointer-events:none;font-family:'DM Sans',sans-serif;color:#fff}
+.pre{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:20px;letter-spacing:.5em;text-transform:uppercase;color:#e9e3ff;opacity:0}
+.sub{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:26px;letter-spacing:.32em;text-transform:uppercase;opacity:0}
+.sub b{color:#C6FF3D;font-weight:700}
+.tag{position:absolute;left:0;right:0;bottom:30px;text-align:center;font-size:15px;letter-spacing:.4em;text-transform:uppercase;color:#a69cc4;opacity:0}
+.bar{position:absolute;left:0;right:0;height:0;background:#000}
+#fade{position:absolute;inset:0;background:#000}
+#ov::before{content:'';position:absolute;left:0;right:0;bottom:0;height:170px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="ov"><div class="pre" id="pre">a parth-access production</div>
+<div class="sub" id="sub">full-stack <b>·</b> ships real products <b>·</b> design-brained</div>
+<div class="tag" id="tag">CS &amp; AI @ NST Rishihood · Delhi</div>
+<div id="fade"></div></div>
+<script type="module">
+import { makeRenderer, windowTexture, buildingGeo, loadFont, cssFonts, sky, rng, NEON } from './common.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+const W = 1280, H = 540;
+const { renderer, scene, camera, composer, THREE } = makeRenderer(W, H, { strength: .85, radius: .5, threshold: .55 });
+await cssFonts();
+scene.fog = new THREE.FogExp2(0x12081f, .0062);
+sky(scene);
+const R = rng(7);
+
+/* ---------- ground: wet asphalt + glowing avenue ---------- */
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ color: 0x020205, roughness: .55, metalness: .2, envMapIntensity: .08 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const lineMat = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+for (const x of [-7.5, 7.5]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(.35, 520), lineMat(x < 0 ? NEON.pink : NEON.cyan)); l.rotation.x = -Math.PI / 2; l.position.set(x, .05, 40); scene.add(l); }
+for (let z = -150; z < 340; z += 9) { const d = new THREE.Mesh(new THREE.PlaneGeometry(.3, 3.5), lineMat(0xffffff)); d.rotation.x = -Math.PI / 2; d.position.set(0, .05, z); d.material.color.setScalar(.55); scene.add(d); }
+
+/* ---------- filler city: one merged mesh ---------- */
+const PROJ = [['SAARTHI', NEON.lime, -1, 225, 58], ['SAARTHI CLASSES', NEON.cyan, 1, 205, 66], ['ASTITVA', NEON.pink, -1, 185, 52],
+  ['LAUNDRYFLOW', NEON.amber, 1, 165, 48], ['FITVOLT', 0x7CFFB2, -1, 145, 74], ['MOCHIBOOTH', 0xFF9AD5, 1, 125, 44]];
+const heroZ = PROJ.map(p => p[3]);
+const geos = [];
+for (let gx = -260; gx <= 260; gx += 16) for (let gz = -260; gz <= 260; gz += 16) {
+  const x = gx + (R() - .5) * 4, z = gz + (R() - .5) * 4;
+  if (Math.abs(x) < 12) continue;                        // the avenue
+  if (Math.abs(x) < 52 && z > -30 && z < 108) continue;   // plaza under the title
+  if (Math.abs(x) < 30 && heroZ.some(hz => Math.abs(z - hz) < 10)) continue;
+  const dc = Math.hypot(x, z); let base = 10 + 70 * Math.exp(-dc / 140);
+  if (z < 0 && z > -200 && Math.abs(x) < 120) base *= .35;
+  const h = base * (.45 + R() * 1.1) + (R() < .06 && !(z < 0 && Math.abs(x) < 120) ? 60 : 0), w = 7 + R() * 6, d = 7 + R() * 6;
+  geos.push(buildingGeo(w, h, d, x, z));
+}
+const winTex = windowTexture(3);
+const bmat = new THREE.MeshStandardMaterial({ color: 0x0b0b12, roughness: .6, metalness: .4, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: .75, envMapIntensity: .35 });
+scene.add(new THREE.Mesh(mergeGeometries(geos), bmat));
+
+/* ---------- the six project towers + blade signs ---------- */
+function signTex(name, col) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
+  const hex = '#' + col.toString(16).padStart(6, '0');
+  g.fillStyle = 'rgba(5,5,10,.85)'; g.fillRect(0, 0, 1024, 256);
+  g.strokeStyle = hex; g.lineWidth = 14; g.strokeRect(14, 14, 996, 228);
+  g.font = `${name.length > 10 ? 96 : 128}px "Archivo Black"`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = hex; g.shadowBlur = 30; g.fillStyle = hex; g.fillText(name, 512, 136); g.shadowBlur = 0; g.fillStyle = '#ffffff'; g.globalAlpha = .55; g.fillText(name, 512, 136);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const signs = [];
+PROJ.forEach(([name, col, side, z, h], i) => {
+  const x = side * 21, w = 16;
+  const tower = new THREE.Mesh(buildingGeo(w, h, 14, x, z), new THREE.MeshStandardMaterial({ color: 0x0d0c16, roughness: .35, metalness: .7, emissive: 0xffffff, emissiveMap: windowTexture(20 + i), emissiveIntensity: .7, envMapIntensity: .6 }));
+  scene.add(tower);
+  // neon trim on the roof edge
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(w + .6, .5, 14.6), new THREE.MeshBasicMaterial({ color: col, toneMapped: false })); trim.position.set(x, h, z); scene.add(trim);
+  const trim2 = trim.clone(); trim2.position.y = h * .55; scene.add(trim2);
+  // blade sign hanging toward the avenue
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(13, 3.25), new THREE.MeshBasicMaterial({ map: signTex(name, col), transparent: true, toneMapped: false }));
+  sg.position.set(side * 13.8, 13 + (i % 2) * 3, z + 7.4); sg.rotation.y = -side * .28; scene.add(sg); signs.push(sg);
+  const glow = new THREE.PointLight(col, 260, 45, 2); glow.position.set(side * 12, 12, z + 10); scene.add(glow);
+});
+
+/* ---------- PARTH in chrome ---------- */
+const font = await loadFont('fonts/ArchivoBlack.ttf');
+const tg = new TextGeometry('PARTH', { font, size: 15, depth: 4.5, curveSegments: 10, bevelEnabled: true, bevelThickness: .9, bevelSize: .55, bevelSegments: 5 });
+tg.computeBoundingBox(); const bb = tg.boundingBox; tg.translate(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, -(bb.max.z + bb.min.z) / 2);
+const chrome = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: .1, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1.0 });
+// faces: the classic 80s chrome gradient (sky, hard horizon line, magenta floor) with a moving sheen; bevels: real reflections
+const ys = [bb.min.y - (bb.max.y + bb.min.y) / 2, bb.max.y - (bb.max.y + bb.min.y) / 2];
+const faceMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, y0: { value: ys[0] }, y1: { value: ys[1] } },
+  vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform float uT,y0,y1; varying vec3 vP;
+    void main(){ float v=(vP.y-y0)/(y1-y0);
+      vec3 top=vec3(.0,.12,.65), hi=vec3(.45,.75,.95), line=vec3(1.), dark=vec3(.012,.0,.035), low=vec3(.85,.03,.28);
+      vec3 c = v>.5 ? mix(hi,top,smoothstep(.5,1.,v)) : mix(low,dark,smoothstep(.05,.48,v));
+      c = mix(c,line,smoothstep(.03,0.,abs(v-.5)));
+      float s=fract((vP.x*.035+vP.y*.02)-uT*.18); c+=vec3(.9)*smoothstep(.04,0.,abs(s-.5))*.4;
+      gl_FragColor=vec4(c*.8,1.); }` });
+const title = new THREE.Mesh(tg, [faceMat, chrome]); title.position.set(0, 34, 0); scene.add(title);
+// lit underneath by neon
+const under = new THREE.PointLight(NEON.pink, 350, 80, 2); under.position.set(-20, 18, 18); scene.add(under);
+const under2 = new THREE.PointLight(NEON.cyan, 350, 80, 2); under2.position.set(22, 22, 16); scene.add(under2);
+// halo ring behind the title
+const ring = new THREE.Mesh(new THREE.TorusGeometry(40, .35, 8, 160), new THREE.MeshBasicMaterial({ color: NEON.lime, toneMapped: false })); ring.position.set(0, 34, -14); scene.add(ring);
+const ring2 = new THREE.Mesh(new THREE.TorusGeometry(46, .15, 8, 160), new THREE.MeshBasicMaterial({ color: NEON.pink, toneMapped: false })); ring2.position.set(0, 34, -18); scene.add(ring2);
+
+scene.add(new THREE.HemisphereLight(0x6a4cff, 0x12060f, .15));
+const moon = new THREE.DirectionalLight(0x9fb4ff, .6); moon.position.set(-80, 200, 100); scene.add(moon);
+
+/* ---------- traffic: flying cars on lanes ---------- */
+const cars = []; const carGeo = new THREE.BoxGeometry(.7, .35, 3.2);
+for (let i = 0; i < 160; i++) {
+  const axis = R() < .5 ? 'x' : 'z', col = [NEON.pink, NEON.cyan, 0xffffff, NEON.amber, NEON.lime][Math.floor(R() * 5)];
+  const m = new THREE.Mesh(carGeo, new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
+  if (axis === 'x') m.rotation.y = Math.PI / 2;
+  cars.push({ m, axis, lane: (Math.floor(R() * 30) - 15) * 16 + 8, y: 9 + R() * 50, sp: (R() < .5 ? -1 : 1) * (18 + R() * 30), off: R() * 520 }); scene.add(m);
+}
+/* drifting rain-dust */
+const N = 2500, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { pos[i * 3] = (R() - .5) * 300; pos[i * 3 + 1] = R() * 120; pos[i * 3 + 2] = (R() - .5) * 500 + 120; }
+const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), new THREE.PointsMaterial({ color: 0xd9ccff, size: .35, transparent: true, opacity: .55, depthWrite: false })); scene.add(dust);
+
+/* ---------- camera path ---------- */
+const P = new THREE.CatmullRomCurve3([[0, 75, 330], [0, 32, 285], [0, 10, 245], [1.5, 8, 200], [-1, 9, 155], [0, 12, 112], [0, 17, 92], [0, 20, 86]].map(a => new THREE.Vector3(...a)), false, 'centripetal');
+const T = new THREE.CatmullRomCurve3([[0, 20, 200], [0, 12, 200], [0, 11, 180], [0, 12, 130], [0, 16, 60], [0, 28, 0], [0, 31, 0], [0, 31, 0]].map(a => new THREE.Vector3(...a)), false, 'centripetal');
+const DUR = 11;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const cl = x => Math.max(0, Math.min(1, x));
+const $ = id => document.getElementById(id);
+
+window.renderAt = t => {
+  const u = cl(t / 8.6), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  const pp = P.getPoint(e), tt = T.getPoint(e);
+  const hold = cl((t - 8.6) / (DUR - 8.6));
+  pp.x += Math.sin(hold * Math.PI * .5) * -10; pp.z -= hold * 6;   // slow drift on the end card
+  camera.position.copy(pp); camera.lookAt(tt);
+  camera.rotation.z += Math.sin(t * .7) * .006 + (e > .25 && e < .6 ? Math.sin((e - .25) / .35 * Math.PI) * .05 : 0);
+  title.rotation.y = Math.sin(t * .6) * .12; faceMat.uniforms.uT.value = t; title.position.y = 34 + Math.sin(t * 1.3) * .6;
+  ring.rotation.z = t * .3; ring2.rotation.z = -t * .2; ring.scale.setScalar(.95 + .05 * Math.sin(t * 2));
+  cars.forEach(c => { const v = ((c.off + c.sp * t) % 520 + 520) % 520 - 260; if (c.axis === 'x') c.m.position.set(v, c.y, c.lane); else c.m.position.set(c.lane, c.y, v); });
+  dust.position.y = -((t * 6) % 20);
+  // overlay
+  $('pre').style.opacity = cl((t - .5) / .6) * (1 - cl((t - 2.2) / .5));
+  $('sub').style.opacity = cl((t - 8.2) / .8); $('sub').style.transform = `translateY(${(1 - cl((t - 8.2) / .8)) * 14}px)`;
+  $('tag').style.opacity = cl((t - 8.8) / .8) * .9;
+  $('fade').style.opacity = 1 - cl(t / .6) + cl((t - (DUR - .45)) / .45);
+  composer.render();
+};
+window.DUR = DUR; window.ready = true;
+renderAt(0);
+</script></body></html>

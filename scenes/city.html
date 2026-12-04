@@ -1,0 +1,131 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+#ov{position:fixed;inset:0;pointer-events:none;font-family:'DM Sans',sans-serif;color:#fff}
+.k{position:absolute;left:34px;top:28px}
+.k h1{margin:0;font:400 30px 'Archivo Black';letter-spacing:.04em}
+.k h1 span{color:#C6FF3D}
+.k p{margin:4px 0 0;font-size:15px;letter-spacing:.28em;text-transform:uppercase;color:#a69cc4}
+.stats{position:absolute;right:34px;top:28px;display:grid;grid-template-columns:repeat(3,auto);gap:4px 30px;text-align:right}
+.stats b{display:block;font:400 30px 'Archivo Black';color:#fff}
+.stats span{font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:#a69cc4}
+.legend{position:absolute;left:34px;bottom:26px;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#a69cc4}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:4px}
+.stamp{position:absolute;right:34px;bottom:26px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#6f6790}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="ov">
+  <div class="k"><h1>THE COMMIT <span>CITY</span></h1><p id="who"></p></div>
+  <div class="stats" id="stats"></div>
+  <div class="legend">less <i style="background:#1a1430"></i><i style="background:#6b2bd9"></i><i style="background:#ff3d8b"></i><i style="background:#ffb547"></i><i style="background:#c6ff3d"></i> more</div>
+  <div class="stamp" id="stamp"></div>
+</div>
+<script type="module">
+import { makeRenderer, loadFont, cssFonts, sky, NEON } from './common.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+const W = 1280, H = 540;
+const { renderer, scene, camera, composer, THREE } = makeRenderer(W, H, { strength: .75, radius: .45, threshold: .42 });
+await cssFonts();
+const data = await (await fetch('data.json', { cache: 'no-store' })).json();
+scene.fog = new THREE.FogExp2(0x0d0618, .006);
+sky(scene, 0x04030a, 0x140a26, 0x3a1035);
+
+/* ---------- numbers ---------- */
+const days = data.weeks.flatMap((w, wi) => w.contributionDays.map(d => ({ ...d, wi, dow: new Date(d.date + 'T00:00:00Z').getUTCDay() })));
+const counts = days.map(d => d.contributionCount), max = Math.max(1, ...counts);
+const nz = counts.filter(c => c > 0).sort((a, b) => a - b), q = p => nz.length ? nz[Math.min(nz.length - 1, Math.floor(p * nz.length))] : 1;
+const cuts = [q(.25), q(.5), q(.75)];
+const level = c => c === 0 ? 0 : c <= cuts[0] ? 1 : c <= cuts[1] ? 2 : c <= cuts[2] ? 3 : 4;
+let best = days[0], longest = 0, run = 0; for (const d of days) { if (d.contributionCount > best.contributionCount) best = d; run = d.contributionCount ? run + 1 : 0; longest = Math.max(longest, run); }
+let cur = 0; for (let i = days.length - 1; i >= 0; i--) { if (days[i].contributionCount) cur++; else if (i === days.length - 1) continue; else break; }
+const total = data.totalContributions ?? counts.reduce((a, b) => a + b, 0);
+const fmt = n => n.toLocaleString('en-US');
+const mon = s => new Date(s + 'T00:00:00Z').toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+document.getElementById('who').textContent = `@${data.login} · last 12 months`;
+document.getElementById('stats').innerHTML = `<div><b>${best.contributionCount}</b><span>best day · ${mon(best.date)}</span></div><div><b>${longest}d</b><span>longest streak</span></div><div><b>${cur}d</b><span>current streak</span></div>`;
+document.getElementById('stamp').textContent = `rebuilt ${days[days.length - 1].date}`;
+
+/* ---------- the ring: weeks go round, weekdays stack outward ---------- */
+const NW = data.weeks.length, R0 = 24, DR = 2.05, BW = 1.55;
+const LV = [0x1a1430, 0x6b2bd9, 0xff3d8b, 0xffb547, 0xc6ff3d].map(c => new THREE.Color(c));
+const towerGeo = new THREE.BoxGeometry(1, 1, 1); towerGeo.translate(0, .5, 0);
+const towerMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35, metalness: .6, envMapIntensity: .9 });
+const capMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+const towers = new THREE.InstancedMesh(towerGeo, towerMat, days.length), caps = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .22, 1), capMat, days.length);
+const info = []; const m4 = new THREE.Matrix4(), qn = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+days.forEach((d, i) => {
+  const a = -Math.PI / 2 + (d.wi + .5) / NW * Math.PI * 2, r = R0 + d.dow * DR;
+  const h = d.contributionCount ? .9 + Math.pow(d.contributionCount / max, .6) * 17 : .25;
+  info.push({ a, r, h, lv: level(d.contributionCount) });
+  const side = LV[info[i].lv].clone().multiplyScalar(info[i].lv ? .32 : .6);
+  towers.setColorAt(i, side); caps.setColorAt(i, info[i].lv ? LV[info[i].lv].clone().multiplyScalar(.95) : new THREE.Color(0x2a2140));
+});
+scene.add(towers, caps);
+function placeTowers(t, wave) {
+  days.forEach((d, i) => {
+    const { a, r, h, lv } = info[i];
+    // a light pulse runs round the year once per loop, lifting each tower as it passes
+    let da = ((a - wave) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+    const pulse = Math.exp(-da * da * 18), hh = h * (1 + .22 * pulse * (lv ? 1 : 0));
+    qn.setFromAxisAngle(Y, -a); ps.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+    m4.compose(ps, qn, sc.set(BW, hh, BW * .92)); towers.setMatrixAt(i, m4);
+    ps.y = hh; m4.compose(ps, qn, sc.set(BW * 1.02, 1 + pulse * 1.5, BW * .94)); caps.setMatrixAt(i, m4);
+  });
+  towers.instanceMatrix.needsUpdate = caps.instanceMatrix.needsUpdate = true;
+}
+
+/* platform, rings and month labels */
+const disc = new THREE.Mesh(new THREE.CylinderGeometry(R0 + 7 * DR + 3, R0 + 7 * DR + 4.5, 1.2, 160), new THREE.MeshStandardMaterial({ color: 0x07060d, roughness: .4, metalness: .7, envMapIntensity: .3 }));
+disc.position.y = -.6; scene.add(disc);
+const hole = new THREE.Mesh(new THREE.CylinderGeometry(R0 - 2.5, R0 - 2.5, 1.3, 120), new THREE.MeshStandardMaterial({ color: 0x030207, roughness: .2, metalness: .9, envMapIntensity: .4 })); hole.position.y = -.5; scene.add(hole);
+const ringM = (r, c, w = .18) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, w, 8, 220), new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); m.rotation.x = Math.PI / 2; m.position.y = .05; scene.add(m); return m; };
+ringM(R0 + 7 * DR + 3.6, NEON.pink, .22); ringM(R0 - 2.4, NEON.cyan, .16);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0x030207, roughness: .6, metalness: .3, envMapIntensity: .05 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -1.2; scene.add(ground);
+const grid = new THREE.GridHelper(900, 120, 0x3a1550, 0x1b0b2a); grid.position.y = -1.15; scene.add(grid);
+function label(txt, col = '#d9d0ff', size = 64) {
+  const c = document.createElement('canvas'); const g0 = c.getContext('2d'); g0.font = `${size}px "Archivo Black"`; const tw = Math.ceil(g0.measureText(txt).width) + 40;
+  c.width = tw; c.height = 96; const g = c.getContext('2d');
+  g.font = `${size}px "Archivo Black"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(txt, tw / 2, 52);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false })); s.scale.set(1.95 * tw / 96, 1.95, 1); return s;
+}
+const endM = new Date(data.weeks.at(-1).contributionDays[0].date + 'T00:00:00Z').getUTCMonth();
+let lastM = new Date(data.weeks[0].contributionDays[0].date + 'T00:00:00Z').getUTCMonth() === endM ? endM : -1;
+data.weeks.forEach((w, wi) => { const m = new Date(w.contributionDays[0].date + 'T00:00:00Z').getUTCMonth(); if (m !== lastM) { lastM = m;
+  const a = -Math.PI / 2 + (wi + .5) / NW * Math.PI * 2, r = R0 + 7 * DR + 7.5, s = label(new Date(Date.UTC(2000, m, 1)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase());
+  s.position.set(Math.cos(a) * r, 1.2, Math.sin(a) * r); scene.add(s); } });
+
+/* the total, in chrome, floating in the middle */
+const font = await loadFont('fonts/ArchivoBlack.ttf');
+const tg = new TextGeometry(fmt(total), { font, size: 8, depth: 2.4, curveSegments: 8, bevelEnabled: true, bevelThickness: .5, bevelSize: .3, bevelSegments: 4 });
+tg.computeBoundingBox(); const bb = tg.boundingBox; const cy = (bb.max.y + bb.min.y) / 2; tg.translate(-(bb.max.x + bb.min.x) / 2, -cy, -(bb.max.z + bb.min.z) / 2);
+const faceMat = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, y0: { value: bb.min.y - cy }, y1: { value: bb.max.y - cy } },
+  vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform float uT,y0,y1; varying vec3 vP; void main(){ float v=(vP.y-y0)/(y1-y0);
+    vec3 top=vec3(.0,.12,.65), hi=vec3(.45,.75,.95), dark=vec3(.012,.0,.035), low=vec3(.85,.03,.28);
+    vec3 c = v>.5 ? mix(hi,top,smoothstep(.5,1.,v)) : mix(low,dark,smoothstep(.05,.48,v)); c=mix(c,vec3(1.),smoothstep(.03,0.,abs(v-.5)));
+    float s=fract((vP.x*.06+vP.y*.03)-uT); c+=vec3(.9)*smoothstep(.05,0.,abs(s-.5))*.4; gl_FragColor=vec4(c*.8,1.); }` });
+const chrome = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 1, roughness: .1, clearcoat: 1, envMapIntensity: 1.0 });
+const num = new THREE.Mesh(tg, [faceMat, chrome]); scene.add(num);
+const cap = label('CONTRIBUTIONS', '#C6FF3D', 44); cap.scale.multiplyScalar(2.2); scene.add(cap);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 40, 8), new THREE.MeshBasicMaterial({ color: NEON.violet, toneMapped: false, transparent: true, opacity: .5 })); beam.position.y = 20; 
+
+scene.add(new THREE.HemisphereLight(0x6a4cff, 0x0a0410, .4));
+const key = new THREE.DirectionalLight(0xbfd0ff, 1.2); key.position.set(40, 80, 30); scene.add(key);
+const pl = new THREE.PointLight(NEON.pink, 500, 90, 2); pl.position.set(0, 14, 0); scene.add(pl);
+
+const DUR = 12, cl = x => Math.max(0, Math.min(1, x));
+window.renderAt = t => {
+  const u = t / DUR, a = u * Math.PI * 2 + .6;
+  const r = 84 + Math.sin(u * Math.PI * 4) * 4, h = 40 + Math.sin(u * Math.PI * 2) * 6;
+  camera.position.set(Math.cos(a) * r, h, Math.sin(a) * r); camera.lookAt(0, 1, 0);
+  placeTowers(t, -Math.PI / 2 + u * Math.PI * 2 * 2);
+  num.position.y = 11 + Math.sin(u * Math.PI * 4) * .6; num.lookAt(camera.position.x, num.position.y, camera.position.z);
+  cap.position.set(0, 4.6, 0);
+  faceMat.uniforms.uT.value = u * 3;
+  composer.render();
+};
+window.DUR = DUR; window.ready = true; renderAt(0);
+</script></body></html>

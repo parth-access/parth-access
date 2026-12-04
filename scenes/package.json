@@ -1,0 +1,14 @@
+{
+  "name": "profile-scenes",
+  "private": true,
+  "type": "module",
+  "description": "three.js scenes for the GitHub profile README: the cinematic intro and the commit city",
+  "scripts": {
+    "city": "node render.mjs city dist/city.webp",
+    "intro": "node render.mjs intro ../assets/intro.webp"
+  },
+  "dependencies": {
+    "playwright": "1.63.0",
+    "three": "0.170.0"
+  }
+}

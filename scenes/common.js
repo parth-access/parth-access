@@ -33,7 +33,9 @@ export function makeRenderer(W, H, bloom = { strength: .9, radius: .55, threshol
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.position.set(0, 0, z); m.rotation.y = ry; env.add(m); };
   grad(16, 0); grad(-16, 0);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(env, .02).texture;
-  const composer = new EffectComposer(renderer);
+  // multisampled target: without this the post-processing pass drops anti-aliasing and every edge goes jagged
+  const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), bloom.strength, bloom.radius, bloom.threshold));
   composer.addPass(new OutputPass());
@@ -45,7 +47,7 @@ export function windowTexture(seed, palette = ['#ffd9a8', '#fff3d6', '#bfe9ff', 
   const r = rng(seed), c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   g.fillStyle = '#05050a'; g.fillRect(0, 0, 256, 256);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    const lit = r() < .2; const col = lit ? palette[Math.floor(r() * palette.length)] : (r() < .5 ? '#14141f' : '#0b0b14');
+    const lit = r() < .15; const col = lit ? palette[Math.floor(r() * palette.length)] : (r() < .5 ? '#14141f' : '#0b0b14');
     g.fillStyle = col; g.globalAlpha = lit ? .55 + r() * .45 : 1; g.fillRect(x * 32 + 7, y * 32 + 8, 18, 16);
   }
   g.globalAlpha = 1;
@@ -57,7 +59,7 @@ export function buildingGeo(w, h, d, x, z) {
   const geo = new THREE.BoxGeometry(w, h, d); const uv = geo.attributes.uv, n = geo.attributes.normal;
   for (let i = 0; i < uv.count; i++) {
     const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i));
-    const su = ny > .5 ? 0 : (nx > .5 ? d : w) / 8, sv = ny > .5 ? 0 : h / 8;
+    const su = ny > .5 ? 0 : (nx > .5 ? d : w) / 14, sv = ny > .5 ? 0 : h / 14;
     uv.setXY(i, uv.getX(i) * su + (x * .13) % 1, uv.getY(i) * sv);
   }
   geo.translate(x, h / 2, z); return geo;

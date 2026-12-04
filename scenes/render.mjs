@@ -1,7 +1,8 @@
 // Renders a scene page to an animated WebP.
 //   node render.mjs city  ../assets/city.webp   -> fetches your contributions first (needs GITHUB_TOKEN + GH_LOGIN)
 //   node render.mjs intro ../assets/intro.webp
-// Options via env: FPS (default 20), WIDTH (output width, default 1000), QUALITY (webp, default 55)
+// Renders at 1760x742 and scales to WIDTH, so edges stay smooth on Retina screens.
+// Options via env: FPS (intro 20, city 16), WIDTH (default 1440), QUALITY (webp, default 80)
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -9,10 +10,11 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { buildStats } from './stats.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [scene = 'city', out = path.join(here, '..', 'assets', `${scene}.webp`)] = process.argv.slice(2);
-const FPS = +(process.env.FPS || 20), WIDTH = +(process.env.WIDTH || 1000), QUALITY = +(process.env.QUALITY || 55);
+const FPS = +(process.env.FPS || (scene === 'city' ? 16 : 20)), WIDTH = +(process.env.WIDTH || 1440), QUALITY = +(process.env.QUALITY || 80);
 
 async function fetchContributions() {
   const token = process.env.GITHUB_TOKEN, login = process.env.GH_LOGIN;
@@ -40,7 +42,7 @@ function serve() {
 if (scene === 'city' && !process.env.SKIP_FETCH) await fetchContributions();
 const srv = await serve();
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 540 } });
+const page = await browser.newPage({ viewport: { width: 1760, height: 742 } });
 page.on('pageerror', e => console.error('page error:', e.message));
 await page.goto(`http://127.0.0.1:${srv.address().port}/${scene}.html`);
 await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
@@ -53,6 +55,7 @@ for (let i = 0; i < n; i++) {
 await browser.close(); srv.close();
 await fs.mkdir(path.dirname(out), { recursive: true });
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(dir, '%04d.jpg'), '-vf', `scale=${WIDTH}:-1:flags=lanczos`,
-  '-c:v', 'libwebp_anim', '-loop', '0', '-q:v', String(QUALITY), '-compression_level', '6', out], { stdio: 'inherit' });
+  '-c:v', 'libwebp_anim', '-loop', '0', '-q:v', String(QUALITY), '-preset', 'photo', '-compression_level', '4', out], { stdio: 'inherit' });
 await fs.rm(dir, { recursive: true, force: true });
 console.log(`wrote ${out} (${n} frames)`);
+if (scene === 'city') { const card = path.join(path.dirname(out), 'stats.svg'); await buildStats(card); console.log(`wrote ${card}`); }

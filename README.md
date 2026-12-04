@@ -1,23 +1,24 @@
 <a href="https://parth.runs-on.dev"><img src="./assets/intro.webp" width="100%" alt="A camera flies through a neon night city past towers named after my projects, then rises to PARTH in chrome letters"/></a>
 
+<h3 align="center">Full-stack developer building products people actually use.</h3>
+
 <p align="center">
-  <b>Parth Saarthi Chhikara</b> · full-stack developer · CS &amp; AI @ NST Rishihood · design minor<br/>
-  <sub>i build products that real people use, from the ui to the database to the payments.</sub><br/><br/>
-  <a href="https://parth.runs-on.dev">portfolio</a> &nbsp;·&nbsp;
-  <a href="https://linkedin.com/in/parth-access">linkedin</a>
+  CS &amp; AI at NST Rishihood · design minor · Delhi<br/>
+  <a href="https://parth.runs-on.dev"><b>portfolio</b></a> &nbsp;·&nbsp; <a href="https://linkedin.com/in/parth-access"><b>linkedin</b></a>
 </p>
 
 <br/>
 
-<h3 align="center">🏙️ my last 12 months, as a city</h3>
-<p align="center">
-  <img src="https://raw.githubusercontent.com/parth-access/parth-access/output/city.webp" width="100%" alt="My GitHub contributions from the last year as a circular 3D city: one tower per day, taller towers for busier days"/>
-  <sub>one tower per day · height = commits · rebuilt every night from my real activity by a GitHub Action + three.js</sub>
-</p>
+<h2 align="center">My year in commits</h2>
+
+<p align="center">Every tower is one day on GitHub; the taller it is, the more I shipped. It rebuilds itself every night from my real activity.</p>
+
+<img src="https://raw.githubusercontent.com/parth-access/parth-access/output/city.webp" width="100%" alt="My GitHub contributions from the last year as a circular 3D city: one tower per day, taller towers for busier days"/>
+<img src="https://raw.githubusercontent.com/parth-access/parth-access/output/stats.svg" width="100%" alt="Contribution stats: total, best day, longest streak, current streak, and weekly activity"/>
 
 <br/>
 
-<h3 align="center">🚀 shipped</h3>
+<h2 align="center">Shipped</h2>
 
 | | project | what it is |
 |:-:|:--|:--|
@@ -32,4 +33,4 @@
   <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nodejs,fastapi,postgres,supabase,firebase,threejs,figma,cloudflare" alt="Next.js, React, TypeScript, Tailwind, Node.js, FastAPI, PostgreSQL, Supabase, Firebase, three.js, Figma, Cloudflare"/>
 </p>
 
-<p align="center"><sub>the 3D scenes above are real code: <a href="./scenes">/scenes</a> · three.js, rendered headless, encoded to animated WebP</sub></p>
+<p align="center">Both 3D scenes are real code, rendered with three.js. See <a href="./scenes">/scenes</a>.</p>

@@ -29,6 +29,17 @@
 | 🌱 | **FITVOLT** | My startup: a fitness platform that turns outdoor workouts into electricity |
 | 🍡 | **[mochibooth](https://mochibooth.pages.dev)** | The cutest online photobooth. Cooking. |
 
+<h2 align="center">Merged upstream</h2>
+
+<p align="center">Fixes I wrote for open-source projects other teams run in production.</p>
+
+| project | fix |
+|:--|:--|
+| **OpenNext for AWS** | [Revalidate stale partially prerendered pages in the background](https://github.com/opennextjs/opennextjs-aws/pull/1386) |
+| **OpenNext for AWS** | [Only count a postponed revalidation as a success when the page really was revalidated](https://github.com/opennextjs/opennextjs-aws/pull/1397) |
+| **OpenNext for Cloudflare** | [Count a PPR page's revalidation as a success in the Durable Object and memory queues](https://github.com/opennextjs/opennextjs-cloudflare/pull/1546) |
+| **Recharts** | [Show the right bars in Brush labels on bar charts](https://github.com/recharts/recharts/pull/8606) |
+
 <p align="center">
   <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nodejs,fastapi,postgres,supabase,firebase,threejs,figma,cloudflare" alt="Next.js, React, TypeScript, Tailwind, Node.js, FastAPI, PostgreSQL, Supabase, Firebase, three.js, Figma, Cloudflare"/>
 </p>
